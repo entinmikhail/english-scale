@@ -1,0 +1,14 @@
+{
+  "name": "english-scale",
+  "version": "1.0.0",
+  "description": "Курс английского от A1 до C1: вступительный тест, уроки, карта прогресса",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "build:static": "node scripts/build-static.js"
+  }
+}

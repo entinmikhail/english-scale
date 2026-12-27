@@ -1,0 +1,10 @@
+services:
+  english:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - english-data:/app/data
+volumes:
+  english-data:
