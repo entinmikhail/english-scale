@@ -3,6 +3,7 @@ import { dayKey, lessonsOf } from './progress.js';
 import { hush, speechReady } from './speech.js';
 import { createStore } from './store.js';
 import { $, enableSpeech } from './ui.js';
+import { backup } from './views/backup.js';
 import { door } from './views/door.js';
 import { exam } from './views/exam.js';
 import { guide } from './views/guide.js';
@@ -32,7 +33,7 @@ const app = {
 function drawBar(current) {
   bar.hidden = false;
   bar.innerHTML = `<div class="bar-in"><a class="brand" href="#map">English Scale</a>
-    <nav aria-label="Разделы">${NAV.map(([id, name]) => `<a href="#${id}" ${id === current ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
+    <nav aria-label="Разделы">${[...NAV, ...(app.store.backend.backup ? [['backup', 'Копия']] : [])].map(([id, name]) => `<a href="#${id}" ${id === current ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
     <span class="sync" role="status"></span>
     ${app.store.backend.accounts ? `<button class="link" id="logout" title="${esc(app.store.user)}">Выйти</button>` : ''}</div>`;
   $('[aria-current]', bar)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -52,7 +53,7 @@ function drawSync(status) {
   const el = $('.sync', bar);
   if (!el) return;
   el.className = `sync ${status}`;
-  el.textContent = { saved: '', saving: 'Сохраняем…', error: 'Нет связи, прогресс сохраним позже' }[status];
+  el.textContent = { saved: '', saving: 'Сохраняем…', error: 'Не удалось сохранить, пробуем ещё раз' }[status];
 }
 
 function render() {
@@ -62,7 +63,7 @@ function render() {
   drawBar(name === 'lesson' || name === 'exam' ? 'map' : name);
   view.className = '';
   const pages = {
-    map, words, reference, guide, test: placement,
+    map, words, reference, guide, backup, test: placement,
     lesson: () => (app.lessons.has(id) ? lesson(app, id) : app.go('map')),
     exam: () => (app.course.levels.some((l) => l.id === id) ? exam(app, id) : app.go('map')),
   };

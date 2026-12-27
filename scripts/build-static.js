@@ -8,7 +8,7 @@ const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(root, 'web'), dist, { recursive: true });
-rmSync(join(dist, 'js', 'backend-http.js'));
+for (const name of ['http', 'local']) rmSync(join(dist, 'js', `backend-${name}.js`));
 writeFileSync(join(dist, 'course.json'), JSON.stringify(loadCourse(join(root, 'content'))));
 
 const page = join(dist, 'index.html');

@@ -17,9 +17,15 @@ export const draft = {
   set: (name, value) => local.set(`draft:${name}`, value),
 };
 
+const BACKENDS = {
+  http: () => import('./backend-http.js'),
+  claude: () => import('./backend-claude.js'),
+  local: () => import('./backend-local.js'),
+};
+
 export async function createStore() {
   const kind = document.querySelector('meta[name="store"]').content;
-  const backend = await import(kind === 'claude' ? './backend-claude.js' : './backend-http.js');
+  const backend = await BACKENDS[kind]();
   const store = { backend, user: null, records: {}, saving: 'saved', onStatus: () => {}, onSignedOut: () => {} };
   let pending = {};
   let running = false;
