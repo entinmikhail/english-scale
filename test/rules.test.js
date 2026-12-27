@@ -67,6 +67,28 @@ test('слова: интервал растёт и сбрасывается', ()
   assert.deepEqual(words, { 'a1-1 word': [3, 50] });
 });
 
+test('порция: после урока шаги отмечаются, а не сдвигаются на следующий урок', () => {
+  const now = new Date(2026, 2, 1, 10);
+  const today = p.dayNumber(now);
+  const records = { words: { 'a1-2': { 'a1-2 word': [1, today] } } };
+  let plan = p.dailyPlan(course, records, now);
+  assert.deepEqual(plan.steps.map((s) => [s.kind, s.done]), [['words', false], ['lesson', false], ['note', false]]);
+
+  records.day = { '2026-03-01': p.addToDay(p.addToDay(undefined, { words: 1 }), { done: 'lesson-a1-1' }) };
+  records.words['a1-2']['a1-2 word'] = [2, today + 3];
+  records.words['a1-1'] = p.addWords({}, course.levels[0].units[0].lessons[0], today + 1);
+  records.lesson = { 'a1-1': { best: 80 } };
+  records.note = { 'a1-1': { text: 'I can swim. I can read.' } };
+  plan = p.dailyPlan(course, records, now);
+  assert.ok(plan.done);
+  assert.equal(plan.steps[1].id, 'a1-1');
+  assert.equal(plan.next.id, 'a1-2');
+
+  const tomorrow = p.dailyPlan(course, records, new Date(2026, 2, 2, 10));
+  assert.deepEqual(tomorrow.steps.map((s) => [s.kind, s.id]), [['words', undefined], ['lesson', 'a1-2'], ['note', 'a1-2']]);
+  assert.equal(p.planSummary(course, records, now).due['2026-03-02'], 1);
+});
+
 test('серия дней не обрывается, пока сегодня ещё не закончилось', () => {
   const today = new Date(2026, 2, 1);
   const days = { '2026-02-28': { count: 1 }, '2026-02-27': { count: 2 } };

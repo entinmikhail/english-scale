@@ -122,6 +122,15 @@ textarea { min-height: 200px; resize: vertical; }
 .key .dot { width: 20px; height: 20px; border-width: 4px; margin: 0; }
 .key .dot svg { width: 10px; height: 10px; }
 
+/* Порция на день */
+.plan { list-style: none; margin: 0; padding: 0; width: 100%; }
+.plan a { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; padding: 12px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+.plan a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.box { width: 30px; height: 30px; border: 3px solid var(--main); border-radius: 8px; display: grid; place-items: center; margin-top: 4px; }
+.box svg { width: 16px; height: 16px; }
+.ready .box { background: var(--good); border-color: var(--good); color: var(--bg); }
+.ready strong { color: var(--soft); font-weight: 500; }
+
 /* Урок */
 .lesson-head { border-left: 12px solid var(--line); padding-left: 18px; display: grid; gap: 8px; }
 .steps { display: flex; gap: 6px; overflow-x: auto; margin: 24px 0 28px; padding: 3px; scrollbar-width: none; }

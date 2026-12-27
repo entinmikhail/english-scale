@@ -1,5 +1,5 @@
 import { esc } from './format.js';
-import { dayKey, lessonsOf } from './progress.js';
+import { addToDay, dayKey, lessonsOf, planSummary } from './progress.js';
 import { hush, speechReady } from './speech.js';
 import { createStore } from './store.js';
 import { $, enableSpeech } from './ui.js';
@@ -24,9 +24,11 @@ const app = {
     else location.hash = name;
   },
   // Отмечает занятие сегодняшним днём: из этих записей считается серия.
-  practised() {
+  practised(what) {
+    const { store } = app;
     const key = dayKey();
-    app.store.put('day', key, { count: (app.store.records.day?.[key]?.count ?? 0) + 1 });
+    store.put('day', key, addToDay(store.records.day?.[key], what));
+    if (!what?.words) store.put('plan', 'next', planSummary(app.course, store.records));
   },
 };
 

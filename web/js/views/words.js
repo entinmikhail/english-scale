@@ -30,7 +30,7 @@ export function words(app) {
     function show() {
       if (pos >= queue.length) {
         app.practised();
-        home(`Готово. С первого раза вспомнили ${right} из ${planned}.`);
+        home(`Готово. С первого раза вспомнили ${right} из ${planned}. <a href="#map">К порции на сегодня</a>`);
         return;
       }
       const word = queue[pos];
@@ -51,7 +51,11 @@ export function words(app) {
         if (!missed.has(id)) {
           const saved = store.records.words[word.lesson];
           store.put('words', word.lesson, { ...saved, [word.en]: reviewWord(saved[word.en], known, dayNumber()) });
+          app.practised({ words: 1 });
           if (known) right += 1;
+        } else if (known) {
+          // Вспомнили со второго раза: на сегодня хватит, спросим завтра.
+          store.put('words', word.lesson, { ...store.records.words[word.lesson], [word.en]: [0, dayNumber() + 1] });
         }
         if (!known) {
           missed.add(id);

@@ -3,7 +3,7 @@
 export const accounts = false;
 export const backup = true;
 const PREFIX = 'english-scale:';
-const KINDS = ['lesson', 'exam', 'placement', 'words', 'note', 'day'];
+const KINDS = ['lesson', 'exam', 'placement', 'words', 'note', 'day', 'plan'];
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export const course = async () => JSON.parse(document.getElementById('course').textContent);

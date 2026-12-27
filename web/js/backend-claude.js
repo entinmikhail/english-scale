@@ -1,7 +1,7 @@
 // Версия, опубликованная как артефакт Claude: вход не нужен, прогресс лежит
 // в личном разделе базы артефакта (data/users/<id>).
 export const accounts = false;
-const KINDS = ['lesson', 'exam', 'placement', 'words', 'note', 'day'];
+const KINDS = ['lesson', 'exam', 'placement', 'words', 'note', 'day', 'plan'];
 let home;
 
 export async function course() {

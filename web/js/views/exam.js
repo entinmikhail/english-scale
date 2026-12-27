@@ -22,7 +22,7 @@ export function exam(app, id) {
         const score = percent(right, total);
         const old = app.store.records.exam?.[id];
         app.store.put('exam', id, { best: Math.max(old?.best ?? 0, score), tries: (old?.tries ?? 0) + 1, at: Date.now() });
-        app.practised();
+        app.practised({ done: `exam-${id}` });
         const passed = score >= PASS_EXAM;
         app.view.innerHTML = `<div class="stack"><p class="big">${score}%</p>
           <h1>${passed ? `Уровень ${level.name} пройден` : `Для зачёта нужно ${PASS_EXAM}%`}</h1>

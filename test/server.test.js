@@ -56,6 +56,9 @@ test('плохие данные отклоняются', async () => {
   assert.equal(await put('lesson/no-such-lesson', record), 400);
   assert.equal(await put('lesson/a1-to-be', { ...record, best: 900 }), 400);
   assert.equal(await put('constructor/x', {}), 400);
+  assert.equal(await put('day/2026-01-01', { count: 1, words: 2, done: ['lesson-a1-can'] }), 200);
+  assert.equal(await put('day/2026-01-01', { count: 1, done: ['lesson-nope'] }), 400);
+  assert.equal(await put('plan/next', { next: 'exam-b1', title: '', goal: '', due: {} }), 200);
   assert.equal(await put('note/a1-to-be', { text: 'я'.repeat(60_000) }), 413);
   assert.equal((await call('PUT', '/api/records/lesson/a1-to-be', record)).status, 401);
   assert.equal((await call('POST', '/api/register', { login: 'clara', password: 'long-password' })).status, 409);

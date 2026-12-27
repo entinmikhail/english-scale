@@ -91,6 +91,63 @@ export function wordStats(records) {
   return { total: cards.length, strong: cards.filter(([box]) => box >= 4).length };
 }
 
+/* Порция на день: повторить слова, пройти один шаг маршрута, написать своими словами.
+   Выводится из записей, поэтому одинакова на всех устройствах и не сдвигается,
+   когда урок пройден. Запись дня: { count, words, done: ['lesson-a1-can', …] } */
+export const DAILY_WORDS = 20;
+export const NOTE_MIN = 20;
+
+export function addToDay(old, { words = 0, done } = {}) {
+  return {
+    count: (old?.count ?? 0) + (words ? 0 : 1),
+    words: (old?.words ?? 0) + words,
+    done: done && !old?.done?.includes(done) ? [...(old?.done ?? []), done] : old?.done ?? [],
+  };
+}
+
+export function dailyPlan(course, records, now = new Date()) {
+  const day = records.day?.[dayKey(now)];
+  const due = dueWords(course, records, dayNumber(now)).length;
+  const { next } = overview(course, records);
+  const steps = [];
+
+  const reviewed = day?.words ?? 0;
+  const goal = Math.min(DAILY_WORDS, reviewed + due);
+  if (goal) steps.push({ kind: 'words', goal, reviewed: Math.min(reviewed, goal), done: reviewed >= goal, link: 'words' });
+
+  const first = day?.done?.[0];
+  const main = first ?? (next && `${next.type}-${next.id}`);
+  if (main) {
+    const [, type, id] = main.match(/^(lesson|exam)-(.+)$/);
+    steps.push({ kind: type, id, done: Boolean(first), link: main });
+    if (type === 'lesson') {
+      const written = (records.note?.[id]?.text ?? '').trim().length >= NOTE_MIN;
+      steps.push({ kind: 'note', id, done: written, link: main });
+    }
+  }
+  return { steps, due, next, done: steps.every((s) => s.done) };
+}
+
+// Пройденный урок с самым слабым результатом: его стоит повторить сверх порции.
+export function weakestLesson(records) {
+  const weak = Object.entries(records.lesson ?? {})
+    .filter(([, r]) => r.best >= PASS_LESSON && r.best < 90)
+    .sort(([, a], [, b]) => a.best - b.best)[0];
+  return weak ? weak[0] : null;
+}
+
+// Краткий план на две недели вперёд: по нему Claude составляет напоминание.
+export function planSummary(course, records, now = new Date()) {
+  const { next } = overview(course, records);
+  const lesson = next?.type === 'lesson' && course.levels.flatMap(lessonsOf).find((l) => l.id === next.id);
+  const due = {};
+  for (let i = 0; i < 14; i += 1) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
+    due[dayKey(date)] = dueWords(course, records, dayNumber(date)).length;
+  }
+  return { next: next ? `${next.type}-${next.id}` : null, title: lesson ? lesson.title : '', goal: lesson ? lesson.goal : '', due };
+}
+
 /* Случайность с зерном: после перезагрузки страницы вопросы стоят в том же порядке. */
 export function seeded(seed) {
   let s = seed >>> 0;

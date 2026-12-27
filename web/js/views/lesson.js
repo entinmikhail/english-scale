@@ -24,7 +24,7 @@ export function lesson(app, id) {
       body.innerHTML = `<div class="stack"><p class="soft">Нажмите на английский пример, чтобы услышать его.</p><div class="theory">${theoryHtml(data.theory)}</div>${follow('words', 'К словам')}</div>`;
     },
     words() {
-      body.innerHTML = `<div class="stack"><p class="soft">Прочитайте вслух. После упражнений эти слова попадут в повторение.</p><ul class="words">${data.words.map((w) => `<li>
+      body.innerHTML = `<div class="stack"><p class="soft">Прочитайте вслух. После упражнений эти слова начнут возвращаться на повторение.</p><ul class="words">${data.words.map((w) => `<li>
         <button type="button" class="sound" data-say="${esc(w.en)}" aria-label="Слушать: ${esc(w.en)}">${icons.sound}</button>
         <strong lang="en">${esc(w.en)}</strong><span>${esc(w.ru)}</span><span class="example" lang="en">${esc(w.example)}</span></li>`).join('')}</ul>${follow('text', 'К тексту')}</div>`;
     },
@@ -74,12 +74,12 @@ export function lesson(app, id) {
     const passed = score >= PASS_LESSON;
     const { records } = app.store;
     app.store.put('lesson', id, lessonRecord(records.lesson?.[id], score, Date.now()));
-    app.store.put('words', id, addWords(records.words?.[id], data, dayNumber()));
-    app.practised();
+    app.store.put('words', id, addWords(records.words?.[id], data, dayNumber() + 1));
+    app.practised(passed ? { done: `lesson-${id}` } : undefined);
     const { next } = overview(app.course, records);
     body.innerHTML = `<div class="stack"><p class="big">${score}%</p>
       <h2>${passed ? 'Урок пройден' : `Нужно ${PASS_LESSON}%, попробуйте ещё раз`}</h2>
-      <p>С первой попытки верно ${right} из ${total}. ${passed ? 'Слова урока добавлены в повторение.' : 'Перечитайте правило и вернитесь к упражнениям.'}</p>
+      <p>С первой попытки верно ${right} из ${total}. ${passed ? 'Слова урока вернутся на повторение завтра.' : 'Перечитайте правило и вернитесь к упражнениям.'}</p>
       <div class="row">${passed ? '<button type="button" data-step="task">Закрепить своими словами</button>' : '<button type="button" data-step="theory">Перечитать правило</button>'}
         ${passed && next ? `<a class="button plain" href="#${next.type}-${next.id}">${next.type === 'exam' ? 'Экзамен уровня' : 'Следующий урок'}</a>` : ''}
         <button type="button" class="link" data-step="practice">Пройти заново</button></div>
@@ -100,5 +100,7 @@ export function lesson(app, id) {
     open(step);
     scrollTo(0, 0);
   };
-  open(draft.get(draftKey) ? 'practice' : 'theory');
+  const wanted = app.openStep;
+  app.openStep = null;
+  open(wanted ?? (draft.get(draftKey) ? 'practice' : 'theory'));
 }
